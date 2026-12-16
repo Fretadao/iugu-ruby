@@ -7,17 +7,28 @@ on:
 
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Ruby ${{ matrix.ruby }}
+    env:
+      RUBY_YJIT_ENABLE: '1'
     strategy:
+      fail-fast: false
       matrix:
         ruby:
-          - '4.0.0'
+          - '4.0'
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
